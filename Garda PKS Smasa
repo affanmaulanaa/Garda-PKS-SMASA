@@ -1,0 +1,596 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garda PKS SMASA</title>
+  <style>
+    :root {
+      --bg: #e8eef8;
+      --card: rgba(255,255,255,0.86);
+      --text: #0f172a;
+      --muted: #475569;
+      --line: rgba(148,163,184,0.35);
+      --blue: #2563eb;
+      --red: #dc2626;
+      --darkbg: #020617;
+      --darkcard: rgba(15,23,42,0.82);
+      --darktext: #f8fafc;
+      --darkmuted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(37,99,235,.18), transparent 25%),
+        radial-gradient(circle at bottom, rgba(220,38,38,.16), transparent 25%),
+        linear-gradient(180deg, #f8fafc, #dbe7f6);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body.dark {
+      background:
+        radial-gradient(circle at top, rgba(37,99,235,.18), transparent 25%),
+        radial-gradient(circle at bottom, rgba(220,38,38,.14), transparent 25%),
+        linear-gradient(180deg, #020617, #0f172a);
+      color: var(--darktext);
+    }
+    .wrap { max-width: 460px; margin: 0 auto; min-height: 100vh; padding: 16px; position: relative; }
+    .siren {
+      position: fixed; top: 0; left: 0; right: 0; height: 110px; pointer-events: none; z-index: 0;
+    }
+    .siren::before, .siren::after {
+      content: ""; position: absolute; top: 0; width: 50%; height: 100%; filter: blur(28px);
+      animation: flash 1.1s infinite ease-in-out;
+    }
+    .siren::before { left: 0; background: linear-gradient(to right, rgba(37,99,235,.4), transparent); }
+    .siren::after { right: 0; background: linear-gradient(to left, rgba(220,38,38,.42), transparent); animation-delay: .55s; }
+    .bar { position: absolute; top: 12px; left: 40px; right: 40px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--blue), #fff, var(--red)); }
+    @keyframes flash { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: 0 18px 38px rgba(15,23,42,.12);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 1;
+    }
+    body.dark .card { background: var(--darkcard); color: var(--darktext); }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo {
+      width: 74px; height: 74px; border-radius: 24px; overflow:hidden; background: linear-gradient(135deg, var(--blue), #fff, var(--red));
+      display:grid; place-items:center; font-size:30px; font-weight:900;
+    }
+    .logo img { width:100%; height:100%; object-fit:cover; }
+    .title { font-size: 22px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    .subtitle { font-size: 13px; font-weight: 700; letter-spacing: .18em; color: var(--muted); }
+    body.dark .subtitle, body.dark .muted { color: var(--darkmuted); }
+    .btn, .input, .textarea, .filebtn, .smallbtn {
+      border-radius: 18px; border: 1px solid var(--line); font: inherit;
+    }
+    .btn, .smallbtn { cursor:pointer; }
+    .iconbtn, .smallbtn {
+      background: rgba(255,255,255,.8); width: 48px; height:48px; display:grid; place-items:center; font-size:20px;
+    }
+    body.dark .iconbtn, body.dark .smallbtn { background: rgba(2,6,23,.8); color: white; }
+    .hero {
+      margin-top: 14px; background: linear-gradient(135deg, #0f172a, #334155); color: white; padding: 16px; border-radius: 26px;
+    }
+    .clock { font-size: 34px; font-weight: 900; letter-spacing: .14em; margin: 6px 0; }
+    .lights { display:flex; flex-direction:column; gap:10px; }
+    .light { width: 58px; height: 14px; border-radius: 999px; }
+    .blue { background: var(--blue); box-shadow: 0 0 20px rgba(37,99,235,.8); animation: flash 1.1s infinite; }
+    .red { background: var(--red); box-shadow: 0 0 20px rgba(220,38,38,.8); animation: flash 1.1s infinite .55s; }
+    .grid { display:grid; gap:14px; }
+    .section { padding: 16px; }
+    .label { font-size: 13px; font-weight: 700; margin-bottom: 7px; display:block; }
+    .input, .textarea {
+      width:100%; padding: 13px 14px; background: rgba(255,255,255,.9); color: var(--text);
+    }
+    body.dark .input, body.dark .textarea { background: rgba(2,6,23,.78); color:white; }
+    .textarea { min-height: 110px; resize: vertical; }
+    .filebtn, .btn {
+      padding: 13px 16px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800;
+    }
+    .btn.primary { background: linear-gradient(90deg, var(--blue), #1e293b, var(--red)); color:white; border:none; }
+    .btn.alt { background: rgba(241,245,249,.9); }
+    body.dark .btn.alt, body.dark .filebtn { background: rgba(2,6,23,.78); color: white; }
+    .hidden { display:none !important; }
+    .stats { display:grid; gap:12px; margin-top: 14px; }
+    .stat { padding: 16px; cursor:pointer; }
+    .stat h4 { margin:0; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+    .stat .num { font-size: 34px; font-weight: 900; margin-top:8px; }
+    .stat .sub { font-size: 14px; color: var(--muted); margin-top:4px; }
+    .accent-blue { box-shadow: inset 0 4px 0 var(--blue), 0 18px 38px rgba(15,23,42,.12); }
+    .accent-red { box-shadow: inset 0 4px 0 var(--red), 0 18px 38px rgba(15,23,42,.12); }
+    .accent-slate { box-shadow: inset 0 4px 0 #334155, 0 18px 38px rgba(15,23,42,.12); }
+    .row { display:flex; gap:10px; }
+    .row > * { flex:1; }
+    .chip { background: rgba(241,245,249,.9); padding: 10px 12px; border-radius: 16px; font-size: 12px; font-weight: 800; }
+    body.dark .chip { background: rgba(2,6,23,.78); color:white; }
+    .menu {
+      position: fixed; inset: 0; background: rgba(0,0,0,.48); z-index: 30; display:none; padding: 16px;
+    }
+    .menu.open, .modal.open { display:block; }
+    .menu-panel, .modal-panel {
+      max-width: 460px; margin: 0 auto; background: white; border-radius: 28px; padding: 16px; max-height: calc(100vh - 32px); overflow:auto;
+    }
+    body.dark .menu-panel, body.dark .modal-panel { background: #020617; color:white; }
+    .menu-item { border:1px solid var(--line); border-radius:20px; padding:14px; margin-bottom:12px; }
+    .modal { position: fixed; inset:0; background: rgba(0,0,0,.48); z-index:40; display:none; padding: 16px; }
+    table { width:100%; border-collapse: collapse; min-width: 620px; }
+    th, td { border-top: 1px solid var(--line); padding: 10px; text-align:left; }
+    th { background: rgba(241,245,249,.9); font-size:12px; text-transform:uppercase; letter-spacing:.12em; }
+    body.dark th { background: rgba(15,23,42,.9); }
+    .tablewrap { overflow:auto; border:1px solid var(--line); border-radius:20px; }
+    .mini { font-size: 12px; color: var(--muted); }
+    .violation-item, .hasta-item, .note-box { border:1px solid var(--line); border-radius:18px; padding:12px; }
+    .hasta-list { padding-left: 18px; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .preview { width:100%; max-height:180px; object-fit:cover; border-radius:18px; margin-top:12px; }
+    @media (min-width: 900px) {
+      .wrap { max-width: 1200px; }
+      .desktop-grid { display:grid; grid-template-columns: 1.15fr .85fr; gap:16px; }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="siren"><div class="bar"></div></div>  <div id="loginPage" class="wrap">
+    <div class="card section">
+      <div class="top">
+        <div class="brand">
+          <div class="logo" id="loginLogo">🛡️</div>
+          <div>
+            <div class="title">Garda PKS SMASA</div>
+            <div class="subtitle">GEN 10</div>
+          </div>
+        </div>
+        <button class="iconbtn btn" id="themeBtn">🌙</button>
+      </div><div class="hero">
+    <div class="top">
+      <div>
+        <div class="subtitle" style="color:#bfdbfe">POS KONTROL DIGITAL</div>
+        <div class="clock" id="clock">00.00.00</div>
+        <div id="dateText">-</div>
+      </div>
+      <div class="lights">
+        <div class="light blue"></div>
+        <div class="light red"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:14px">
+    <div>
+      <label class="label">Username</label>
+      <input id="username" class="input" placeholder="Masukkan username">
+    </div>
+    <div>
+      <label class="label">Password</label>
+      <input id="password" type="password" class="input" placeholder="Masukkan sandi">
+    </div>
+    <div>
+      <label class="label">Edit Logo</label>
+      <label class="filebtn">
+        ⬆️ Unggah Logo
+        <input id="logoInput" type="file" accept="image/*" class="hidden">
+      </label>
+    </div>
+    <div id="loginError" class="hidden" style="padding:12px;border-radius:18px;background:#fef2f2;color:#b91c1c;font-weight:700">Username atau password tidak sesuai.</div>
+    <button id="loginBtn" class="btn primary">Lanjutkan ➜</button>
+  </div>
+</div>
+
+  </div>  <div id="dashboardPage" class="wrap hidden">
+    <div class="top">
+      <div class="brand">
+        <button class="iconbtn btn" id="menuBtn">☰</button>
+        <div class="card" style="padding:10px 12px; display:flex; align-items:center; gap:10px;">
+          <div class="logo" id="dashLogo" style="width:48px;height:48px;font-size:22px">🛡️</div>
+          <div>
+            <div class="subtitle">GARDA PKS SMASA</div>
+            <div style="font-weight:800">Gen 10</div>
+          </div>
+        </div>
+      </div>
+      <button class="iconbtn btn" id="themeBtn2">🌙</button>
+    </div><div class="card section" style="margin-top:14px;">
+  <div class="top" style="align-items:flex-start; flex-wrap:wrap;">
+    <div>
+      <div class="subtitle" style="color:#2563eb">WAKTU REAL TIME</div>
+      <div class="clock" id="clock2" style="color:inherit">00.00.00</div>
+      <div class="muted" id="dateText2">-</div>
+    </div>
+    <div class="lights">
+      <div class="light blue" style="width:76px"></div>
+      <div class="light red" style="width:76px"></div>
+      <div class="mini">Siaga Aktif</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card stat accent-blue" id="openMembers">
+    <h4>Anggota PKS Aktif</h4>
+    <div class="num" id="memberCount">0</div>
+    <div class="sub">Klik untuk edit spreadsheet anggota</div>
+  </div>
+  <div class="card stat accent-red" id="openViolations">
+    <h4>Total Pelanggar Hari Ini</h4>
+    <div class="num" id="violationCount">0</div>
+    <div class="sub" id="violationTrend">0% dibanding kemarin</div>
+  </div>
+  <div class="card stat accent-slate" id="openDuty">
+    <h4>Jadwal Piket</h4>
+    <div class="num" id="dutyCount">0</div>
+    <div class="sub">Senin sampai Jumat</div>
+  </div>
+</div>
+
+<div class="card section" style="margin-top:14px;">
+  <div class="label">Instruksi Komando Hari Ini</div>
+  <input id="instructionInput" class="input" placeholder="Tulis instruksi komando">
+</div>
+
+<div class="desktop-grid" style="margin-top:14px;">
+  <div class="grid">
+    <div class="card section">
+      <div style="font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase">BAP AI</div>
+      <div class="mini" style="margin-top:6px">Tempel hasil catatan atau ketik: Nama - Kelas - Pelanggaran - Poin.</div>
+      <div style="margin-top:12px">
+        <label class="label">Input catatan pelanggaran</label>
+        <textarea id="bapText" class="textarea" placeholder="Contoh:
+
+Rian - X-2 - Terlambat - 5 Salsa - XI-1 - Atribut tidak lengkap - 3"></textarea> </div> <div style="margin-top:12px"> <label class="filebtn"> 📷 Tambah Foto <input id="bapImage" type="file" accept="image/*" class="hidden"> </label> <img id="bapPreview" class="preview hidden" alt="preview"> </div> <div class="actions" style="margin-top:12px;"> <button class="btn" id="summarizeBtn">🧠 Rangkum AI</button> <button class="btn alt" id="commitBtn">💾 Masukkan</button> </div> <div class="note-box" style="margin-top:12px; background:repeating-linear-gradient(180deg, transparent, transparent 30px, rgba(148,163,184,.22) 31px);"> <div class="subtitle">HASIL PRESISI DALAM KOTAK</div> <div id="parsedBox" class="mini" style="margin-top:8px">Belum ada rangkuman.</div> </div> </div>
+
+<div class="card section">
+      <div style="font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase">Hasta Prasetya PKS</div>
+      <div class="mini" style="margin-top:6px">Pedoman kehormatan yang rapi dan mudah dibaca.</div>
+      <ol class="hasta-list" id="hastaList" style="margin-top:12px"></ol>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card section">
+      <div style="font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase">Mini Games</div>
+      <div class="mini" style="margin-top:6px">Ketuk “Ya” jika kata berkaitan dengan PKS / kepolisian sekolah.</div>
+      <div class="card" style="margin-top:12px; padding:18px; text-align:center; border-radius:24px;">
+        <div class="subtitle">TARGET</div>
+        <div id="gameWord" style="font-size:42px;font-weight:900;letter-spacing:.18em; margin-top:8px;">SIAP</div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn" style="background:#2563eb;color:white;border:none" id="yesBtn">Ya</button>
+        <button class="btn" style="background:#dc2626;color:white;border:none" id="noBtn">Tidak</button>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <div class="chip">Skor: <span id="gameScore">0</span></div>
+        <div class="chip">Best: <span id="gameBest">0</span></div>
+        <div class="chip">Waktu: <span id="gameTime">20</span>d</div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn" id="startGame">🏆 Mulai</button>
+        <button class="btn alt" id="resetGame">🔄 Reset</button>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div style="font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase">Edit Logo Dashboard</div>
+      <div class="mini" style="margin-top:6px">Logo bisa diganti kapan saja.</div>
+      <label class="filebtn" style="margin-top:12px;">
+        ⬆️ Ganti Logo
+        <input id="logoInput2" type="file" accept="image/*" class="hidden">
+      </label>
+    </div>
+  </div>
+</div>
+
+  </div>  <div id="menuModal" class="menu">
+    <div class="menu-panel">
+      <div class="top"><div style="font-size:20px;font-weight:900">Menu Utama</div><button class="smallbtn btn" onclick="closeMenu()">✕</button></div>
+      <div class="menu-item"><b>Dashboard</b><div class="mini">Pusat kontrol Garda PKS SMASA</div></div>
+      <div class="menu-item"><b>Hasta Prasetya PKS</b><ol class="hasta-list" id="hastaListMenu"></ol></div>
+      <div class="menu-item"><b>Mini Games</b><div class="mini">Latihan refleks cepat dengan sentuhan haptic.</div></div>
+      <button class="btn" style="width:100%;background:#dc2626;color:white;border:none" onclick="logout()">Keluar</button>
+    </div>
+  </div>  <div id="membersModal" class="modal"><div class="modal-panel" style="max-width:1000px"><div class="top"><div style="font-size:20px;font-weight:900">Data Anggota PKS Aktif</div><button class="smallbtn btn" onclick="closeModal('membersModal')">✕</button></div><div id="membersTableWrap"></div></div></div>
+  <div id="violationsModal" class="modal"><div class="modal-panel" style="max-width:760px"><div class="top"><div style="font-size:20px;font-weight:900">Total Pelanggar Hari Ini</div><button class="smallbtn btn" onclick="closeModal('violationsModal')">✕</button></div><div id="violationsWrap"></div></div></div>
+  <div id="dutyModal" class="modal"><div class="modal-panel" style="max-width:1100px"><div class="top"><div style="font-size:20px;font-weight:900">Spreadsheet Jadwal Piket</div><button class="smallbtn btn" onclick="closeModal('dutyModal')">✕</button></div><div id="dutyTableWrap"></div></div></div>  <script>
+    const STORAGE_KEY = 'garda-pks-smasa-simple-site';
+    const LOGIN_USER = 'pkssmasa';
+    const LOGIN_PASS = 'pks123';
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      dark: true,
+      logo: '',
+      instruction: 'Jangan lupa piket.',
+      yesterdayCount: 3,
+      members: [
+        { id: 1, nama: 'Aldo Pratama', kelas: 'X-1', divisi: 'Ketertiban' },
+        { id: 2, nama: 'Nadia Putri', kelas: 'XI-2', divisi: 'Penyebrangan' },
+        { id: 3, nama: 'Raka Maulana', kelas: 'XII-1', divisi: 'Gerbang' },
+      ],
+      violations: [
+        { id: 1, nama: 'Bagas', kelas: 'X-3', pelanggaran: 'Datang terlambat', poin: 5, waktu: '06:43' },
+        { id: 2, nama: 'Nina', kelas: 'XI-4', pelanggaran: 'Atribut tidak lengkap', poin: 3, waktu: '07:05' },
+      ],
+      duty: [
+        { id: 1, hari: 'Senin', jumlah: 6, nama: 'Tim A', a: 2, b: 2, c: 2 },
+        { id: 2, hari: 'Selasa', jumlah: 6, nama: 'Tim B', a: 2, b: 2, c: 2 },
+        { id: 3, hari: 'Rabu', jumlah: 6, nama: 'Tim C', a: 2, b: 2, c: 2 },
+        { id: 4, hari: 'Kamis', jumlah: 6, nama: 'Tim D', a: 2, b: 2, c: 2 },
+        { id: 5, hari: 'Jumat', jumlah: 6, nama: 'Tim E', a: 2, b: 2, c: 2 },
+      ],
+      bestScore: 0
+    };
+
+    const hasta = [
+      'Takwa kepada Tuhan Yang Maha Esa.',
+      'Mengabdi kepada Negara dan Pancasila.',
+      'Membela kebenaran dan keadilan.',
+      'Menjunjung tinggi nama baik sekolah dan PKS.',
+      'Bergerak dan bertindak dengan disiplin, tegas, serta bertanggung jawab.',
+      'Cepat dan tepat dalam mengambil keputusan.',
+      'Menjaga moralitas sesama anggota.',
+      'Siap menempatkan diri dalam masyarakat.'
+    ];
+
+    let parsedViolations = [];
+    let game = { playing: false, score: 0, time: 20, word: 'SIAP', isPolice: true, timer: null };
+    const words = [
+      { text: 'PKS', isPolice: true },
+      { text: 'SMASA', isPolice: true },
+      { text: 'SIAGA', isPolice: true },
+      { text: 'PATROLI', isPolice: true },
+      { text: 'BINTARA', isPolice: false },
+      { text: 'KELAS', isPolice: false },
+      { text: 'PENSIL', isPolice: false },
+      { text: 'LAPTOP', isPolice: false },
+    ];
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatDate(d) {
+      return new Intl.DateTimeFormat('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }).format(d);
+    }
+    function formatTime(d) {
+      return new Intl.DateTimeFormat('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' }).format(d);
+    }
+    function vibrate() { if (navigator.vibrate) navigator.vibrate([25,35,25]); }
+    function trendText() {
+      const count = state.violations.length;
+      const y = state.yesterdayCount;
+      const trend = y === 0 ? (count > 0 ? 100 : 0) : Math.round(((count - y) / y) * 100);
+      return `${trend >= 0 ? '+' : ''}${trend}% dibanding kemarin`;
+    }
+    function setTheme() {
+      document.body.classList.toggle('dark', state.dark);
+      document.getElementById('themeBtn').textContent = state.dark ? '☀️' : '🌙';
+      document.getElementById('themeBtn2').textContent = state.dark ? '☀️' : '🌙';
+    }
+    function renderLogo() {
+      const targets = [document.getElementById('loginLogo'), document.getElementById('dashLogo')];
+      targets.forEach(el => {
+        if (!el) return;
+        el.innerHTML = state.logo ? `<img src="${state.logo}" alt="logo">` : '🛡️';
+      });
+    }
+    function renderClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = formatTime(now).replace(/:/g, '.');
+      document.getElementById('clock2').textContent = formatTime(now).replace(/:/g, '.');
+      document.getElementById('dateText').textContent = formatDate(now);
+      document.getElementById('dateText2').textContent = formatDate(now);
+    }
+    function renderHasta() {
+      const html = hasta.map(x => `<li class="hasta-item">${x}</li>`).join('');
+      document.getElementById('hastaList').innerHTML = html;
+      document.getElementById('hastaListMenu').innerHTML = hasta.map(x => `<li>${x}</li>`).join('');
+    }
+    function renderStats() {
+      document.getElementById('memberCount').textContent = state.members.length;
+      document.getElementById('violationCount').textContent = state.violations.length;
+      document.getElementById('violationTrend').textContent = trendText();
+      document.getElementById('dutyCount').textContent = state.duty.length;
+      document.getElementById('instructionInput').value = state.instruction;
+    }
+    function renderMembersTable() {
+      const html = `
+        <div style="margin:12px 0"><button class="btn" onclick="addMember()">➕ Tambah</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Nama</th><th>Kelas</th><th>Divisi</th><th></th></tr></thead>
+          <tbody>
+            ${state.members.map((m,i)=>`
+              <tr>
+                <td><input class="input" value="${m.nama}" oninput="updateMember(${i},'nama',this.value)"></td>
+                <td><input class="input" value="${m.kelas}" oninput="updateMember(${i},'kelas',this.value)"></td>
+                <td><input class="input" value="${m.divisi}" oninput="updateMember(${i},'divisi',this.value)"></td>
+                <td><button class="btn" style="background:#dc2626;color:white;border:none" onclick="deleteMember(${i})">Hapus</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table></div>`;
+      document.getElementById('membersTableWrap').innerHTML = html;
+    }
+    function renderDutyTable() {
+      const html = `
+        <div style="margin:12px 0"><button class="btn" onclick="addDuty()">➕ Tambah</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Hari</th><th>Jumlah Anak</th><th>Nama Tim</th><th>Gerbang Utara (A)</th><th>Gerbang Barat (B)</th><th>Penyebrangan (C)</th><th></th></tr></thead>
+          <tbody>
+            ${state.duty.map((d,i)=>`
+              <tr>
+                <td><input class="input" value="${d.hari}" oninput="updateDuty(${i},'hari',this.value)"></td>
+                <td><input class="input" type="number" value="${d.jumlah}" oninput="updateDuty(${i},'jumlah',this.value)"></td>
+                <td><input class="input" value="${d.nama}" oninput="updateDuty(${i},'nama',this.value)"></td>
+                <td><input class="input" type="number" value="${d.a}" oninput="updateDuty(${i},'a',this.value)"></td>
+                <td><input class="input" type="number" value="${d.b}" oninput="updateDuty(${i},'b',this.value)"></td>
+                <td><input class="input" type="number" value="${d.c}" oninput="updateDuty(${i},'c',this.value)"></td>
+                <td><button class="btn" style="background:#dc2626;color:white;border:none" onclick="deleteDuty(${i})">Hapus</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table></div>`;
+      document.getElementById('dutyTableWrap').innerHTML = html;
+    }
+    function renderViolations() {
+      const y = state.yesterdayCount;
+      const count = state.violations.length;
+      const trend = y === 0 ? (count > 0 ? 100 : 0) : Math.round(((count - y) / y) * 100);
+      document.getElementById('violationsWrap').innerHTML = `
+        <div class="card" style="padding:14px; border-radius:22px; margin-bottom:12px;">
+          <div class="mini">Jumlah pelanggar</div>
+          <div style="font-size:34px;font-weight:900">${count}</div>
+          <div style="font-weight:800;color:${trend >= 0 ? '#dc2626' : '#059669'}">${trend >= 0 ? 'Naik' : 'Turun'} ${Math.abs(trend)}% dari hari sebelumnya</div>
+        </div>
+        ${state.violations.map(v=>`<div class="violation-item"><b>${v.nama}</b><div class="mini">${v.kelas} • ${v.pelanggaran}</div><div class="mini" style="margin-top:4px">${v.waktu}</div></div>`).join('') || '<div class="mini">Belum ada data.</div>'}`;
+    }
+    function renderParsed() {
+      document.getElementById('parsedBox').innerHTML = parsedViolations.length
+        ? parsedViolations.map(v => `<div class="violation-item" style="margin-top:8px"><b>${v.nama}</b> | ${v.kelas} | ${v.pelanggaran} | ${v.poin}</div>`).join('')
+        : 'Belum ada rangkuman.';
+    }
+    function renderGame() {
+      document.getElementById('gameWord').textContent = game.word;
+      document.getElementById('gameScore').textContent = game.score;
+      document.getElementById('gameBest').textContent = state.bestScore;
+      document.getElementById('gameTime').textContent = game.time;
+    }
+    function renderAll() {
+      setTheme();
+      renderLogo();
+      renderClock();
+      renderHasta();
+      renderStats();
+      renderMembersTable();
+      renderDutyTable();
+      renderViolations();
+      renderParsed();
+      renderGame();
+      save();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeMenu() { document.getElementById('menuModal').classList.remove('open'); }
+    function logout() {
+      closeMenu();
+      document.getElementById('dashboardPage').classList.add('hidden');
+      document.getElementById('loginPage').classList.remove('hidden');
+    }
+
+    function addMember() { state.members.push({ id: Date.now(), nama:'', kelas:'', divisi:'' }); renderAll(); }
+    function updateMember(i,k,v) { state.members[i][k] = v; save(); renderStats(); }
+    function deleteMember(i) { state.members.splice(i,1); renderAll(); }
+
+    function addDuty() { state.duty.push({ id: Date.now(), hari:'', jumlah:0, nama:'', a:0, b:0, c:0 }); renderAll(); }
+    function updateDuty(i,k,v) { state.duty[i][k] = ['jumlah','a','b','c'].includes(k) ? Number(v) : v; save(); renderStats(); }
+    function deleteDuty(i) { state.duty.splice(i,1); renderAll(); }
+
+    function nextWord() {
+      const pick = words[Math.floor(Math.random()*words.length)];
+      game.word = pick.text; game.isPolice = pick.isPolice; renderGame();
+    }
+    function startGame() {
+      vibrate();
+      clearInterval(game.timer);
+      game.playing = true; game.score = 0; game.time = 20; nextWord(); renderGame();
+      game.timer = setInterval(() => {
+        game.time -= 1; renderGame();
+        if (game.time <= 0) {
+          clearInterval(game.timer); game.playing = false; state.bestScore = Math.max(state.bestScore, game.score); renderAll();
+        }
+      }, 1000);
+    }
+    function answerGame(yes) {
+      if (!game.playing) return;
+      vibrate();
+      const correct = yes === game.isPolice;
+      game.score = correct ? game.score + 10 : Math.max(0, game.score - 5);
+      nextWord();
+      renderGame();
+    }
+    function resetGame() {
+      clearInterval(game.timer); game.playing = false; game.score = 0; game.time = 20; game.word = 'SIAP'; renderGame();
+    }
+
+    function handleLogo(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { state.logo = e.target.result; renderAll(); };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('themeBtn').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('themeBtn2').onclick = () => { state.dark = !state.dark; renderAll(); };
+    document.getElementById('logoInput').onchange = e => handleLogo(e.target.files[0]);
+    document.getElementById('logoInput2').onchange = e => handleLogo(e.target.files[0]);
+    document.getElementById('instructionInput').oninput = e => { state.instruction = e.target.value; save(); };
+
+    document.getElementById('loginBtn').onclick = () => {
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      if (u === LOGIN_USER && p === LOGIN_PASS) {
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('dashboardPage').classList.remove('hidden');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('menuBtn').onclick = () => document.getElementById('menuModal').classList.add('open');
+    document.getElementById('openMembers').onclick = () => openModal('membersModal');
+    document.getElementById('openViolations').onclick = () => openModal('violationsModal');
+    document.getElementById('openDuty').onclick = () => openModal('dutyModal');
+
+    document.getElementById('bapImage').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('bapPreview').src = ev.target.result;
+        document.getElementById('bapPreview').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('summarizeBtn').onclick = () => {
+      vibrate();
+      const text = document.getElementById('bapText').value.trim();
+      const lines = text.split('\n').map(x => x.trim()).filter(Boolean);
+      parsedViolations = lines.map((line, i) => {
+        const p = line.split('-').map(x => x.trim());
+        const now = new Date();
+        return {
+          id: Date.now() + i,
+          nama: p[0] || `Siswa ${i+1}`,
+          kelas: p[1] || 'Belum diisi',
+          pelanggaran: p[2] || line,
+          poin: Number(p[3]) || 3,
+          waktu: formatTime(now).slice(0,5)
+        };
+      });
+      renderParsed();
+    };
+
+    document.getElementById('commitBtn').onclick = () => {
+      if (!parsedViolations.length) return;
+      vibrate();
+      state.violations = [...parsedViolations, ...state.violations];
+      parsedViolations = [];
+      document.getElementById('bapText').value = '';
+      renderAll();
+    };
+
+    document.getElementById('startGame').onclick = startGame;
+    document.getElementById('resetGame').onclick = resetGame;
+    document.getElementById('yesBtn').onclick = () => answerGame(true);
+    document.getElementById('noBtn').onclick = () => answerGame(false);
+
+    setInterval(renderClock, 1000);
+    renderAll();
+  </script></body>
+</html>
